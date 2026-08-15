@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PermitHub - Document Verification</title>
+
+    <!-- QR Code library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fa;
+            color: #17212b;
+        }
+
+        header {
+            background: #123b5d;
+            color: white;
+            padding: 20px;
+        }
+
+        .header-inner {
+            max-width: 850px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .header-label {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 30px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-header h1 {
+            margin: 0 0 8px;
+            color: #123b5d;
+            font-size: 28px;
+        }
+
+        .card-header p {
+            margin: 0;
+            color: #6b7280;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .verified {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ecfdf3;
+            border: 1px solid #abefc6;
+            color: #067647;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .check {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #067647;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .details {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 40% 60%;
+            padding: 18px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            color: #6b7280;
+        }
+
+        .value {
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .status {
+            display: inline-block;
+            background: #067647;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .verification-section {
+            margin-top: 28px;
+            padding: 25px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .verification-title {
+            margin: 0 0 8px;
+            color: #123b5d;
+            font-size: 20px;
+        }
+
+        .verification-text {
+            margin: 0 0 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        #qrcode {
+            width: 180px;
+            min-height: 180px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #qrcode img,
+        #qrcode canvas {
+            display: block;
+            margin: auto;
+        }
+
+        .verification-code-label {
+            color: #6b7280;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .verification-code {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 9px 14px;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            color: #123b5d;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .scan-text {
+            margin: 18px 0 0;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .print-button {
+            display: block;
+            margin: 25px auto 0;
+            padding: 11px 18px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .print-button:hover {
+            background: #12598f;
+        }
+
+        .footer {
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+            margin: 25px 0 40px;
+        }
+
+        .error {
+            color: #b42318;
+            background: #fef3f2;
+            border: 1px solid #fecdca;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        @media print {
+
+            body {
+                background: white;
+            }
+
+            header {
+                background: #123b5d !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #e5e7eb;
+            }
+
+            .print-button {
+                display: none;
+            }
+
+            .footer {
+                margin-bottom: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .header-inner {
+                display: block;
+            }
+
+            .header-label {
+                margin-top: 5px;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+            .card-header,
+            .content {
+                padding: 22px;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+                gap: 7px;
+            }
+
+            .value {
+                text-align: left;
+            }
+
+            .verification-section {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="header-inner">
+
+        <div class="logo">
+            PermitHub
+        </div>
+
+        <div class="header-label">
+            Document Verification
+        </div>
+
+    </div>
+
+</header>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h1>
+                Document Verification
+            </h1>
+
+            <p>
+                Verify the information associated with this PermitHub document.
+            </p>
+
+        </div>
+
+
+        <div class="content">
+
+            <div id="message">
+                Loading information...
+            </div>
+
+            <div id="permit"></div>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer">
+        PermitHub
+    </div>
+
+</div>
+
+
+<script>
+
+async function loadPermit() {
+
+    const parts =
+        window.location.pathname.split("/");
+
+    const documentId =
+        parts[parts.length - 1];
+
+
+    if (!documentId) {
+
+        document.getElementById("message").innerHTML = `
+            <div class="error">
+                Document ID is missing.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/permits/" +
+                encodeURIComponent(documentId)
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Document could not be found."
+            );
+        }
+
+
+        document.getElementById(
+            "message"
+        ).innerHTML = `
+
+            <div class="verified">
+
+                <div class="check">
+                    ✓
+                </div>
+
+                <div>
+                    Document Verified
+                </div>
+
+            </div>
+
+        `;
+
+
+        document.getElementById(
+            "permit"
+        ).innerHTML = `
+
+            <div class="details">
+
+                <div class="row">
+
+                    <div class="label">
+                        Document ID
+                    </div>
+
+                    <div class="value">
+                        ${escapeHtml(
+                            data.document_id
+                        )}
+                    </div>
+
+                </div>
+
+
+                <div class="row">
+
+                    <div class="label">
+                        Applicant
+                    </div>
+
+                    <div class="value">
+                        ${escapeHtml(
+                            data.applicant_name
+                        )}
+                    </div>
+
+                </div>
+
+
+                <div class="row">
+
+                    <div class="label">
+                        Permit Type
+                    </div>
+
+                    <div class="value">
+                        ${escapeHtml(
+                            data.permit_type
+                        )}
+                    </div>
+
+                </div>
+
+
+                <div class="row">
+
+                    <div class="label">
+                        Status
+                    </div>
+
+                    <div class="value">
+
+                        <span class="status">
+                            ${escapeHtml(
+                                data.status
+                            )}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="row">
+
+                    <div class="label">
+                        Issue Date
+                    </div>
+
+                    <div class="value">
+                        ${escapeHtml(
+                            data.issue_date
+                        )}
+                    </div>
+
+                </div>
+
+
+                <div class="row">
+
+                    <div class="label">
+                        Expiry Date
+                    </div>
+
+                    <div class="value">
+                        ${escapeHtml(
+                            data.expiry_date ||
+                            "Not specified"
+                        )}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="verification-section">
+
+                <h2 class="verification-title">
+                    Verify this document
+                </h2>
+
+                <p class="verification-text">
+                    Scan the QR code to open the official
+                    PermitHub verification page for this document.
+                </p>
+
+
+                <div id="qrcode"></div>
+
+
+                <div class="verification-code-label">
+                    Verification Code
+                </div>
+
+
+                <div class="verification-code">
+                    ${escapeHtml(
+                        data.document_id
+                    )}
+                </div>
+
+
+                <p class="scan-text">
+                    Scan the QR code with a mobile device
+                    to verify this document.
+                </p>
+
+            </div>
+
+
+            <button
+                class="print-button"
+                onclick="window.print()"
+            >
+                Print Document
+            </button>
+
+        `;
+
+
+        createQRCode(
+            data.document_id
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Permit verification error:",
+            error
+        );
+
+
+        document.getElementById(
+            "message"
+        ).innerHTML = `
+
+            <div class="error">
+                ${escapeHtml(
+                    error.message
+                )}
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+function createQRCode(documentId) {
+
+    const qrContainer =
+        document.getElementById(
+            "qrcode"
+        );
+
+
+    if (!qrContainer) {
+
+        return;
+    }
+
+
+    qrContainer.innerHTML = "";
+
+
+    const verificationUrl =
+        window.location.origin +
+        "/permit/" +
+        encodeURIComponent(
+            documentId
+        );
+
+
+    if (
+        typeof QRCode ===
+        "undefined"
+    ) {
+
+        qrContainer.innerHTML = `
+            <div class="error">
+                QR code library could not be loaded.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    new QRCode(
+        qrContainer,
+        {
+            text: verificationUrl,
+            width: 180,
+            height: 180,
+            colorDark: "#123b5d",
+            colorLight: "#ffffff",
+            correctLevel:
+                QRCode.CorrectLevel.H
+        }
+    );
+
+}
+
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+        .replaceAll(
+            '"',
+            "&quot;"
+        )
+        .replaceAll(
+            "'",
+            "&#039;"
+        );
+
+}
+
+
+loadPermit();
+
+</script>
+
+</body>
+</html>

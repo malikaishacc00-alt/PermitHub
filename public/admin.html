@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PermitHub - Create Record</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fa;
+            color: #17212b;
+        }
+
+        header {
+            background: #123b5d;
+            color: white;
+            padding: 18px 20px;
+        }
+
+        .header-inner {
+            max-width: 850px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .nav {
+            display: flex;
+            gap: 18px;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #123b5d;
+        }
+
+        .description {
+            margin-top: 0;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #1769aa;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #125687;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error {
+            display: none;
+            margin-bottom: 20px;
+            padding: 13px;
+            border-radius: 8px;
+            background: #fef3f2;
+            border: 1px solid #fecdca;
+            color: #b42318;
+        }
+
+        .success {
+            display: none;
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 12px;
+            background: #ecfdf3;
+            border: 1px solid #abefc6;
+        }
+
+        .success h2 {
+            margin-top: 0;
+            color: #067647;
+        }
+
+        .document-id {
+            margin: 18px 0;
+            padding: 15px;
+            background: white;
+            border: 1px solid #abefc6;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 1px;
+            color: #123b5d;
+        }
+
+        .success-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .success-actions a,
+        .success-actions button {
+            width: 50%;
+            text-align: center;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .view-button {
+            background: #1769aa;
+            color: white;
+        }
+
+        .dashboard-button {
+            background: white;
+            color: #123b5d;
+            border: 1px solid #d1d5db;
+        }
+
+        .note {
+            margin-top: 25px;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+
+            .header-inner {
+                display: block;
+            }
+
+            .nav {
+                margin-top: 10px;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .success-actions {
+                display: block;
+            }
+
+            .success-actions a,
+            .success-actions button {
+                display: block;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="header-inner">
+
+        <div class="logo">
+            PermitHub
+        </div>
+
+        <div class="nav">
+            <a href="/admin-dashboard.html">
+                Dashboard
+            </a>
+
+            <a href="/">
+                Verification
+            </a>
+        </div>
+
+    </div>
+
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Create Record</h1>
+
+        <p class="description">
+            Create a new local PermitHub test record.
+        </p>
+
+        <div id="error" class="error"></div>
+
+        <form id="permitForm">
+
+            <div class="field">
+
+                <label for="applicant">
+                    Applicant Name
+                </label>
+
+                <input
+                    id="applicant"
+                    type="text"
+                    placeholder="Enter applicant name"
+                    required
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label for="permitType">
+                    Permit Type
+                </label>
+
+                <select id="permitType" required>
+
+                    <option value="">
+                        Select permit type
+                    </option>
+
+                    <option value="Residential Permit">
+                        Residential Permit
+                    </option>
+
+                    <option value="Commercial Permit">
+                        Commercial Permit
+                    </option>
+
+                    <option value="Construction Permit">
+                        Construction Permit
+                    </option>
+
+                    <option value="Event Permit">
+                        Event Permit
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="expiry">
+                    Expiry Date
+                </label>
+
+                <input
+                    id="expiry"
+                    type="date"
+                >
+
+            </div>
+
+            <button
+                id="createButton"
+                type="submit"
+            >
+                Create Record
+            </button>
+
+        </form>
+
+        <div id="success" class="success">
+
+            <h2>
+                Record Created Successfully
+            </h2>
+
+            <p>
+                Your local test record has been created.
+            </p>
+
+            <div
+                id="documentId"
+                class="document-id"
+            ></div>
+
+            <div class="success-actions">
+
+                <a
+                    id="viewButton"
+                    class="view-button"
+                    target="_blank"
+                >
+                    View Verification
+                </a>
+
+                <a
+                    href="/admin-dashboard.html"
+                    class="dashboard-button"
+                >
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="note">
+            This page is part of the local PermitHub learning
+            project and uses locally stored test records.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function checkLogin() {
+
+    const response =
+        await fetch("/api/session");
+
+    const data =
+        await response.json();
+
+    if (!data.loggedIn) {
+
+        window.location.href =
+            "/login.html";
+
+        return false;
+    }
+
+    return true;
+}
+
+async function createRecord(event) {
+
+    event.preventDefault();
+
+    const error =
+        document.getElementById("error");
+
+    const success =
+        document.getElementById("success");
+
+    const button =
+        document.getElementById("createButton");
+
+    error.style.display = "none";
+
+    button.disabled = true;
+    button.textContent = "Creating...";
+
+    const applicant =
+        document.getElementById("applicant")
+            .value.trim();
+
+    const permitType =
+        document.getElementById("permitType")
+            .value;
+
+    const expiry =
+        document.getElementById("expiry")
+            .value;
+
+    try {
+
+        const response =
+            await fetch("/api/permits", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    applicant_name:
+                        applicant,
+
+                    permit_type:
+                        permitType,
+
+                    expiry_date:
+                        expiry || null
+                })
+            });
+
+        const data =
+            await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Unable to create record."
+            );
+        }
+
+        document.getElementById("permitForm")
+            .style.display = "none";
+
+        document.getElementById("documentId")
+            .textContent =
+            data.document_id;
+
+        document.getElementById("viewButton")
+            .href =
+            "/permit/" +
+            encodeURIComponent(
+                data.document_id
+            );
+
+        success.style.display =
+            "block";
+
+    } catch (err) {
+
+        error.textContent =
+            err.message;
+
+        error.style.display =
+            "block";
+
+        button.disabled = false;
+
+        button.textContent =
+            "Create Record";
+    }
+}
+
+document
+    .getElementById("permitForm")
+    .addEventListener(
+        "submit",
+        createRecord
+    );
+
+checkLogin();
+
+</script>
+
+</body>
+</html>

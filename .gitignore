@@ -1,0 +1,6 @@
+node_modules/
+.env
+permits.db
+*.db
+*.sqlite
+*.sqlite3

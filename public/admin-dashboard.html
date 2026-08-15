@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PermitHub - Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fa;
+            color: #17212b;
+        }
+
+        header {
+            background: #123b5d;
+            color: white;
+            padding: 18px 20px;
+        }
+
+        .header-inner {
+            max-width: 1150px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .nav {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .nav button {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 6px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 14px;
+}
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            margin: 0 0 6px;
+            color: #123b5d;
+        }
+
+        .welcome p {
+            margin: 0;
+            color: #6b7280;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .stat-number {
+            margin-top: 8px;
+            font-size: 30px;
+            font-weight: 700;
+            color: #123b5d;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .actions-left {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 8px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #1769aa;
+            color: white;
+        }
+
+        .secondary {
+            background: white;
+            color: #123b5d;
+            border: 1px solid #d1d5db;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        .search-area {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .search-area input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-area input:focus {
+            border-color: #1769aa;
+        }
+	.search-area {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-area input {
+    flex: 1;
+    min-width: 250px;
+}
+
+.search-area select {
+    padding: 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+    color: #17212b;
+    min-width: 170px;
+}
+
+.search-area select:focus {
+    outline: none;
+    border-color: #1769aa;
+}
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #6b7280;
+            font-size: 13px;
+            text-align: left;
+            padding: 15px;
+        }
+
+        td {
+            padding: 15px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #ecfdf3;
+            color: #067647;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+    .view {
+    color: #1769aa;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.delete-button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #b42318;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.delete-button:hover {
+    color: #8f1d14;
+    text-decoration: underline;
+}
+        .empty {
+            padding: 35px;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .footer {
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 750px) {
+
+            .header-inner {
+                display: block;
+            }
+
+            .nav {
+                margin-top: 10px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                display: block;
+            }
+
+            .actions-left {
+                margin-top: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+
+        <div class="logo">
+            PermitHub
+        </div>
+
+        <div class="nav">
+    <a href="/">Verification</a>
+    <a href="/admin.html">Create Record</a>
+    <button onclick="logout()">Logout</button>
+</div>
+
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+
+        <h1>Admin Dashboard</h1>
+
+        <p>
+            Manage your local PermitHub records.
+        </p>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <div class="stat-label">
+                Total Records
+            </div>
+
+            <div class="stat-number" id="totalRecords">
+                0
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">
+                Approved
+            </div>
+
+            <div class="stat-number" id="approvedRecords">
+                0
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">
+                Expiring Soon
+            </div>
+
+            <div class="stat-number" id="expiringRecords">
+                0
+            </div>
+        </div>
+
+    </div>
+
+    <div class="actions">
+
+        <div>
+            <strong>Records</strong>
+        </div>
+
+        <div class="actions-left">
+
+            <a
+                class="button primary"
+                href="/admin.html"
+            >
+                + Create Record
+            </a>
+
+            <button
+                class="button secondary"
+                onclick="loadRecords()"
+            >
+                Refresh
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="search-area">
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search by document ID, applicant, or permit type..."
+        autocomplete="off"
+    >
+
+    <select id="statusFilter">
+        <option value="all">All Statuses</option>
+        <option value="Approved">Approved</option>
+        <option value="Pending">Pending</option>
+        <option value="Expired">Expired</option>
+    </select>
+
+</div>
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Document ID</th>
+                        <th>Applicant</th>
+                        <th>Permit Type</th>
+                        <th>Status</th>
+                        <th>Issue Date</th>
+                        <th>Expiry Date</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="records"></tbody>
+
+            </table>
+
+            <div
+                id="empty"
+                class="empty"
+            >
+                Loading records...
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        PermitHub — Local development project
+    </div>
+
+</div>
+
+<script>
+
+let permits = [];
+
+
+async function checkLogin() {
+
+    try {
+
+        const response =
+            await fetch("/api/session");
+
+        const data =
+            await response.json();
+
+        if (!data.loggedIn) {
+
+            window.location.href =
+                "/login.html";
+
+            return false;
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error(
+            "Session check failed:",
+            error
+        );
+
+        window.location.href =
+            "/login.html";
+
+        return false;
+    }
+}
+
+
+async function loadRecords() {
+
+    const empty =
+        document.getElementById("empty");
+
+    empty.style.display = "block";
+    empty.textContent =
+        "Loading records...";
+
+    try {
+
+        const response =
+            await fetch("/api/permits");
+
+        if (!response.ok) {
+
+            if (response.status === 401) {
+
+                window.location.href =
+                    "/login.html";
+
+                return;
+            }
+
+            throw new Error(
+                "Unable to load records."
+            );
+        }
+
+        permits =
+            await response.json();
+
+        updateStats(permits);
+
+        renderRecords(permits);
+
+    } catch (error) {
+
+        console.error(
+            "Load records error:",
+            error
+        );
+
+        empty.style.display = "block";
+        empty.textContent =
+            "Unable to load records.";
+    }
+}
+
+
+function updateStats(records) {
+
+    document.getElementById(
+        "totalRecords"
+    ).textContent = records.length;
+
+
+    const approved =
+        records.filter(record =>
+
+            String(record.status)
+                .toLowerCase() === "approved"
+
+        ).length;
+
+
+    document.getElementById(
+        "approvedRecords"
+    ).textContent = approved;
+
+
+    const today =
+        new Date();
+
+
+    const thirtyDays =
+        new Date();
+
+    thirtyDays.setDate(
+        today.getDate() + 30
+    );
+
+
+    const expiring =
+        records.filter(record => {
+
+            if (!record.expiry_date) {
+
+                return false;
+            }
+
+            const expiry =
+                new Date(
+                    record.expiry_date
+                );
+
+            return (
+                expiry >= today &&
+                expiry <= thirtyDays
+            );
+
+        }).length;
+
+
+    document.getElementById(
+        "expiringRecords"
+    ).textContent = expiring;
+}
+
+
+function renderRecords(records) {
+
+    const table =
+        document.getElementById(
+            "records"
+        );
+
+    const empty =
+        document.getElementById(
+            "empty"
+        );
+
+
+    table.innerHTML = "";
+
+
+    if (records.length === 0) {
+
+        empty.style.display =
+            "block";
+
+        empty.textContent =
+            "No records found.";
+
+        return;
+    }
+
+
+    empty.style.display =
+        "none";
+
+
+    records.forEach(permit => {
+
+        const row =
+            document.createElement("tr");
+
+
+        row.innerHTML = `
+
+            <td>
+                ${escapeHtml(
+                    permit.document_id
+                )}
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    permit.applicant_name
+                )}
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    permit.permit_type
+                )}
+            </td>
+
+            <td>
+                <span class="status">
+                    ${escapeHtml(
+                        permit.status
+                    )}
+                </span>
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    permit.issue_date
+                )}
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    permit.expiry_date || "-"
+                )}
+            </td>
+
+            <td>
+
+                <a
+                    class="view"
+                    href="/permit/${encodeURIComponent(
+                        permit.document_id
+                    )}"
+                    target="_blank"
+                >
+                    View
+                </a>
+
+                &nbsp;|&nbsp;
+
+                <a
+                    class="view"
+                    href="/edit.html?id=${encodeURIComponent(
+                        permit.document_id
+                    )}"
+                >
+                    Edit
+                </a>
+
+                &nbsp;|&nbsp;
+
+                <button
+                    class="delete-button"
+                    onclick="deleteRecord('${encodeURIComponent(
+                        permit.document_id
+                    )}')"
+                >
+                    Delete
+                </button>
+
+            </td>
+
+        `;
+
+
+        table.appendChild(row);
+
+    });
+}
+
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+        .replaceAll(
+            '"',
+            "&quot;"
+        )
+        .replaceAll(
+            "'",
+            "&#039;"
+        );
+}
+
+
+function filterRecords() {
+
+    const searchInput =
+        document.getElementById(
+            "search"
+        );
+
+    const statusFilter =
+        document.getElementById(
+            "statusFilter"
+        );
+
+
+    const query =
+        searchInput.value
+            .toLowerCase()
+            .trim();
+
+
+    const status =
+        statusFilter.value;
+
+
+    const filtered =
+        permits.filter(permit => {
+
+            const matchesSearch =
+
+                String(
+                    permit.document_id
+                )
+                .toLowerCase()
+                .includes(query)
+
+                ||
+
+                String(
+                    permit.applicant_name
+                )
+                .toLowerCase()
+                .includes(query)
+
+                ||
+
+                String(
+                    permit.permit_type
+                )
+                .toLowerCase()
+                .includes(query);
+
+
+            const matchesStatus =
+                status === "all" ||
+                String(
+                    permit.status
+                ) === status;
+
+
+            return (
+                matchesSearch &&
+                matchesStatus
+            );
+
+        });
+
+
+    renderRecords(filtered);
+}
+
+
+async function deleteRecord(documentId) {
+
+    const readableId =
+        decodeURIComponent(
+            documentId
+        );
+
+
+    const confirmed =
+        confirm(
+            "Delete this record?\n\n" +
+            "Document ID: " +
+            readableId +
+            "\n\n" +
+            "This action cannot be undone."
+        );
+
+
+    if (!confirmed) {
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/permits/" +
+                documentId,
+                {
+                    method: "DELETE"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Unable to delete record."
+            );
+        }
+
+
+        alert(
+            "Record deleted successfully."
+        );
+
+
+        await loadRecords();
+
+
+    } catch (error) {
+
+        console.error(
+            "Delete error:",
+            error
+        );
+
+        alert(
+            error.message
+        );
+    }
+}
+
+
+async function logout() {
+
+    try {
+
+        await fetch(
+            "/api/logout",
+            {
+                method: "POST"
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Logout error:",
+            error
+        );
+
+    }
+
+
+    window.location.href =
+        "/login.html";
+}
+
+
+document
+    .getElementById("search")
+    .addEventListener(
+        "input",
+        filterRecords
+    );
+
+
+document
+    .getElementById("statusFilter")
+    .addEventListener(
+        "change",
+        filterRecords
+    );
+
+
+checkLogin().then(
+    loggedIn => {
+
+        if (loggedIn) {
+
+            loadRecords();
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PermitHub - Edit Record</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fa;
+            color: #17212b;
+        }
+
+        header {
+            background: #123b5d;
+            color: white;
+            padding: 18px 20px;
+        }
+
+        .header-inner {
+            max-width: 850px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #123b5d;
+        }
+
+        .description {
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button,
+        .cancel {
+            flex: 1;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        button {
+            border: none;
+            background: #1769aa;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        .cancel {
+            background: white;
+            color: #123b5d;
+            border: 1px solid #d1d5db;
+        }
+
+        .error {
+            display: none;
+            margin-bottom: 20px;
+            padding: 13px;
+            border-radius: 8px;
+            background: #fef3f2;
+            border: 1px solid #fecdca;
+            color: #b42318;
+        }
+
+        .success {
+            display: none;
+            margin-bottom: 20px;
+            padding: 13px;
+            border-radius: 8px;
+            background: #ecfdf3;
+            border: 1px solid #abefc6;
+            color: #067647;
+        }
+
+        .document-id {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">PermitHub</div>
+
+        <div class="nav">
+            <a href="/admin-dashboard.html">
+                Dashboard
+            </a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Edit Record</h1>
+
+        <p class="description">
+            Update information for this local test record.
+        </p>
+
+        <div
+            id="documentId"
+            class="document-id"
+        >
+            Loading...
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div id="success" class="success">
+            Record updated successfully.
+        </div>
+
+        <form id="editForm">
+
+            <div class="field">
+
+                <label for="applicant">
+                    Applicant Name
+                </label>
+
+                <input
+                    id="applicant"
+                    type="text"
+                    required
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label for="permitType">
+                    Permit Type
+                </label>
+
+                <select id="permitType" required>
+
+                    <option value="Residential Permit">
+                        Residential Permit
+                    </option>
+
+                    <option value="Commercial Permit">
+                        Commercial Permit
+                    </option>
+
+                    <option value="Construction Permit">
+                        Construction Permit
+                    </option>
+
+                    <option value="Event Permit">
+                        Event Permit
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="status">
+                    Status
+                </label>
+
+                <select id="status" required>
+
+                    <option value="Approved">
+                        Approved
+                    </option>
+
+                    <option value="Pending">
+                        Pending
+                    </option>
+
+                    <option value="Expired">
+                        Expired
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="expiry">
+                    Expiry Date
+                </label>
+
+                <input
+                    id="expiry"
+                    type="date"
+                >
+
+            </div>
+
+            <div class="buttons">
+
+                <a
+                    class="cancel"
+                    href="/admin-dashboard.html"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    id="saveButton"
+                    type="submit"
+                >
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+async function checkLogin() {
+
+    const response =
+        await fetch("/api/session");
+
+    const data =
+        await response.json();
+
+    if (!data.loggedIn) {
+        window.location.href =
+            "/login.html";
+
+        return false;
+    }
+
+    return true;
+}
+
+function getDocumentId() {
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+    return params.get("id");
+}
+
+async function loadRecord() {
+
+    const documentId =
+        getDocumentId();
+
+    if (!documentId) {
+
+        showError(
+            "No document ID was provided."
+        );
+
+        return;
+    }
+
+    document.getElementById("documentId")
+        .textContent =
+        "Document ID: " + documentId;
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/permits/" +
+                encodeURIComponent(documentId)
+            );
+
+        const data =
+            await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error ||
+                "Unable to load record."
+            );
+        }
+
+        document.getElementById("applicant")
+            .value =
+            data.applicant_name;
+
+        document.getElementById("permitType")
+            .value =
+            data.permit_type;
+
+        document.getElementById("status")
+            .value =
+            data.status;
+
+        document.getElementById("expiry")
+            .value =
+            data.expiry_date || "";
+
+    } catch (error) {
+
+        showError(error.message);
+    }
+}
+
+function showError(message) {
+
+    const error =
+        document.getElementById("error");
+
+    error.textContent = message;
+    error.style.display = "block";
+}
+
+document
+    .getElementById("editForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const documentId =
+                getDocumentId();
+
+            const button =
+                document.getElementById(
+                    "saveButton"
+                );
+
+            button.disabled = true;
+            button.textContent =
+                "Saving...";
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/permits/" +
+                        encodeURIComponent(
+                            documentId
+                        ),
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body: JSON.stringify({
+
+                                applicant_name:
+                                    document.getElementById(
+                                        "applicant"
+                                    ).value.trim(),
+
+                                permit_type:
+                                    document.getElementById(
+                                        "permitType"
+                                    ).value,
+
+                                status:
+                                    document.getElementById(
+                                        "status"
+                                    ).value,
+
+                                expiry_date:
+                                    document.getElementById(
+                                        "expiry"
+                                    ).value || null
+                            })
+                        }
+                    );
+
+                const data =
+                    await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error ||
+                        "Unable to update record."
+                    );
+                }
+
+                document.getElementById("success")
+                    .style.display = "block";
+
+                button.disabled = false;
+                button.textContent =
+                    "Save Changes";
+
+            } catch (error) {
+
+                showError(error.message);
+
+                button.disabled = false;
+                button.textContent =
+                    "Save Changes";
+            }
+        }
+    );
+
+checkLogin().then(loggedIn => {
+
+    if (loggedIn) {
+        loadRecord();
+    }
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PermitHub</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fa;
+            color: #17212b;
+        }
+
+        header {
+            background: #123b5d;
+            color: white;
+            padding: 22px;
+        }
+
+        .header-inner {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 55px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            color: #123b5d;
+        }
+
+        .description {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1769aa;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #125687;
+        }
+
+        .error {
+            display: none;
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 8px;
+            background: #fef3f2;
+            border: 1px solid #fecdca;
+            color: #b42318;
+        }
+
+        .example {
+            margin-top: 25px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 25px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">PermitHub</div>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Document Verification</h1>
+
+        <p class="description">
+            Enter a PermitHub document ID to view the associated
+            record information.
+        </p>
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="documentId"
+                placeholder="Enter document ID"
+                autocomplete="off"
+            >
+
+            <button onclick="verifyDocument()">
+                Verify
+            </button>
+
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div class="example">
+            Example format: PH-XXXXXXXXXX
+        </div>
+
+    </div>
+
+    <footer>
+        PermitHub
+    </footer>
+
+</div>
+
+<script>
+
+async function verifyDocument() {
+
+    const input =
+        document.getElementById("documentId");
+
+    const error =
+        document.getElementById("error");
+
+    const documentId =
+        input.value.trim();
+
+    error.style.display = "none";
+
+    if (!documentId) {
+
+        error.textContent =
+            "Please enter a document ID.";
+
+        error.style.display = "block";
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/permits/" +
+            encodeURIComponent(documentId)
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Document not found."
+            );
+        }
+
+        window.location.href =
+            "/permit/" +
+            encodeURIComponent(documentId);
+
+    } catch (error) {
+
+        document.getElementById("error").textContent =
+            "We couldn't find a record with that document ID.";
+
+        document.getElementById("error").style.display =
+            "block";
+    }
+}
+
+document
+    .getElementById("documentId")
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            verifyDocument();
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
