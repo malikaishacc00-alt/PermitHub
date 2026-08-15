@@ -5,9 +5,12 @@ const path = require("path");
 const session = require("express-session");
 
 const app = express();
-const PORT = 3000;
 
-const db = new Database("permits.db");
+const PORT = process.env.PORT || 3000;
+
+const db = new Database(
+    process.env.DATABASE_PATH || "permits.db"
+);
 
 db.exec(`
     CREATE TABLE IF NOT EXISTS permits (
@@ -23,24 +26,41 @@ db.exec(`
 
 app.use(express.json());
 
-app.use(session({
-    secret: "PermitHub-local-development-secret",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        sameSite: "lax"
-    }
-}));
+app.use(
+    session({
+        secret:
+            process.env.SESSION_SECRET ||
+            "PermitHub-local-development-secret",
 
-app.use(express.static(path.join(__dirname, "public")));
+        resave: false,
 
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "PermitHub123!";
+        saveUninitialized: false,
+
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production"
+        }
+    })
+);
+
+app.use(
+    express.static(
+        path.join(__dirname, "public")
+    )
+);
+
+const ADMIN_USERNAME =
+    process.env.ADMIN_USERNAME || "admin";
+
+const ADMIN_PASSWORD =
+    process.env.ADMIN_PASSWORD || "PermitHub123!";
+
 
 function requireAdmin(req, res, next) {
 
     if (!req.session.isAdmin) {
+
         return res.status(401).json({
             error: "Admin login required."
         });
@@ -49,14 +69,23 @@ function requireAdmin(req, res, next) {
     next();
 }
 
+
 function generateDocumentId() {
-    return "PH-" +
-        crypto.randomBytes(5)
+
+    return (
+        "PH-" +
+        crypto
+            .randomBytes(5)
             .toString("hex")
-            .toUpperCase();
+            .toUpperCase()
+    );
 }
 
-// Admin login
+
+// -------------------------
+// Admin Login
+// -------------------------
+
 app.post("/api/login", (req, res) => {
 
     const {
@@ -81,7 +110,11 @@ app.post("/api/login", (req, res) => {
     });
 });
 
-// Check login status
+
+// -------------------------
+// Check Session
+// -------------------------
+
 app.get("/api/session", (req, res) => {
 
     res.json({
@@ -89,7 +122,11 @@ app.get("/api/session", (req, res) => {
     });
 });
 
+
+// -------------------------
 // Logout
+// -------------------------
+
 app.post("/api/logout", (req, res) => {
 
     req.session.destroy(() => {
@@ -101,170 +138,243 @@ app.post("/api/logout", (req, res) => {
     });
 });
 
-// Create permit
-app.post("/api/permits", requireAdmin, (req, res) => {
 
-    const {
-        applicant_name,
-        permit_type,
-        expiry_date
-    } = req.body;
+// -------------------------
+// Create Permit
+// -------------------------
 
-    if (!applicant_name || !permit_type) {
+app.post(
+    "/api/permits",
+    requireAdmin,
+    (req, res) => {
 
-        return res.status(400).json({
-            error:
-                "Applicant name and permit type are required."
-        });
-    }
+        const {
+            applicant_name,
+            permit_type,
+            expiry_date
+        } = req.body;
 
-    const document_id =
-        generateDocumentId();
+        if (
+            !applicant_name ||
+            !permit_type
+        ) {
 
-    const issue_date =
-        new Date()
-            .toISOString()
-            .split("T")[0];
+            return res.status(400).json({
+                error:
+                    "Applicant name and permit type are required."
+            });
+        }
 
-    const statement = db.prepare(`
-        INSERT INTO permits
-        (
+        const document_id =
+            generateDocumentId();
+
+        const issue_date =
+            new Date()
+                .toISOString()
+                .split("T")[0];
+
+        const statement = db.prepare(`
+            INSERT INTO permits
+            (
+                document_id,
+                applicant_name,
+                permit_type,
+                status,
+                issue_date,
+                expiry_date
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+        `);
+
+        statement.run(
             document_id,
             applicant_name,
             permit_type,
-            status,
+            "Approved",
             issue_date,
-            expiry_date
-        )
-        VALUES (?, ?, ?, ?, ?, ?)
-    `);
+            expiry_date || null
+        );
 
-    statement.run(
-        document_id,
-        applicant_name,
-        permit_type,
-        "Approved",
-        issue_date,
-        expiry_date || null
-    );
+        res.json({
+            success: true,
+            document_id
+        });
+    }
+);
 
-    res.json({
-        success: true,
-        document_id
-    });
-});
 
-// Get all permits
-app.get("/api/permits", requireAdmin, (req, res) => {
+// -------------------------
+// Get All Permits
+// -------------------------
 
-    const permits = db.prepare(`
-        SELECT
-            document_id,
+app.get(
+    "/api/permits",
+    requireAdmin,
+    (req, res) => {
+
+        const permits = db.prepare(`
+            SELECT
+                document_id,
+                applicant_name,
+                permit_type,
+                status,
+                issue_date,
+                expiry_date
+            FROM permits
+            ORDER BY id DESC
+        `).all();
+
+        res.json(permits);
+    }
+);
+
+
+// -------------------------
+// Delete Permit
+// -------------------------
+
+app.delete(
+    "/api/permits/:documentId",
+    requireAdmin,
+    (req, res) => {
+
+        const result = db.prepare(`
+            DELETE FROM permits
+            WHERE document_id = ?
+        `).run(
+            req.params.documentId
+        );
+
+        if (result.changes === 0) {
+
+            return res.status(404).json({
+                error: "Record not found."
+            });
+        }
+
+        res.json({
+            success: true
+        });
+    }
+);
+
+
+// -------------------------
+// Update Permit
+// -------------------------
+
+app.put(
+    "/api/permits/:documentId",
+    requireAdmin,
+    (req, res) => {
+
+        const {
             applicant_name,
             permit_type,
             status,
-            issue_date,
             expiry_date
-        FROM permits
-        ORDER BY id DESC
-    `).all();
+        } = req.body;
 
-    res.json(permits);
-});
-// Delete a local permit record
-app.delete("/api/permits/:documentId", requireAdmin, (req, res) => {
+        if (
+            !applicant_name ||
+            !permit_type ||
+            !status
+        ) {
 
-    const result = db.prepare(`
-        DELETE FROM permits
-        WHERE document_id = ?
-    `).run(req.params.documentId);
+            return res.status(400).json({
+                error:
+                    "Applicant name, permit type, and status are required."
+            });
+        }
 
-    if (result.changes === 0) {
-        return res.status(404).json({
-            error: "Record not found."
+        const result = db.prepare(`
+            UPDATE permits
+            SET
+                applicant_name = ?,
+                permit_type = ?,
+                status = ?,
+                expiry_date = ?
+            WHERE document_id = ?
+        `).run(
+            applicant_name,
+            permit_type,
+            status,
+            expiry_date || null,
+            req.params.documentId
+        );
+
+        if (result.changes === 0) {
+
+            return res.status(404).json({
+                error: "Record not found."
+            });
+        }
+
+        res.json({
+            success: true
         });
     }
+);
 
-    res.json({
-        success: true
-    });
-});
-// Public document verification
-app.get("/api/permits/:documentId", (req, res) => {
-// Update a local permit record
-app.put("/api/permits/:documentId", requireAdmin, (req, res) => {
 
-    const {
-        applicant_name,
-        permit_type,
-        status,
-        expiry_date
-    } = req.body;
+// -------------------------
+// Public Permit API
+// -------------------------
 
-    if (!applicant_name || !permit_type || !status) {
-        return res.status(400).json({
-            error: "Applicant name, permit type, and status are required."
-        });
+app.get(
+    "/api/permits/:documentId",
+    (req, res) => {
+
+        const permit = db.prepare(`
+            SELECT *
+            FROM permits
+            WHERE document_id = ?
+        `).get(
+            req.params.documentId
+        );
+
+        if (!permit) {
+
+            return res.status(404).json({
+                error: "Document not found."
+            });
+        }
+
+        res.json(permit);
     }
+);
 
-    const result = db.prepare(`
-        UPDATE permits
-        SET
-            applicant_name = ?,
-            permit_type = ?,
-            status = ?,
-            expiry_date = ?
-        WHERE document_id = ?
-    `).run(
-        applicant_name,
-        permit_type,
-        status,
-        expiry_date || null,
-        req.params.documentId
-    );
 
-    if (result.changes === 0) {
-        return res.status(404).json({
-            error: "Record not found."
-        });
+// -------------------------
+// Public Verification Page
+// -------------------------
+
+app.get(
+    "/permit/:documentId",
+    (req, res) => {
+
+        res.sendFile(
+            path.join(
+                __dirname,
+                "public",
+                "permit.html"
+            )
+        );
     }
+);
 
-    res.json({
-        success: true
-    });
-});
-    const permit = db.prepare(`
-        SELECT *
-        FROM permits
-        WHERE document_id = ?
-    `).get(req.params.documentId);
 
-    if (!permit) {
+// -------------------------
+// Start Server
+// -------------------------
 
-        return res.status(404).json({
-            error: "Document not found."
-        });
+app.listen(
+    PORT,
+    () => {
+
+        console.log(
+            `PermitHub is running on port ${PORT}`
+        );
+
     }
-
-    res.json(permit);
-});
-
-// Verification page
-app.get("/permit/:documentId", (req, res) => {
-
-    res.sendFile(
-        path.join(
-            __dirname,
-            "public",
-            "permit.html"
-        )
-    );
-});
-
-app.listen(PORT, () => {
-
-    console.log(
-        `PermitHub is running at http://localhost:${PORT}`
-    );
-
-});
+);
