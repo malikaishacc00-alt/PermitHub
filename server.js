@@ -26,20 +26,20 @@ db.exec(`
 
 app.use(express.json());
 
+app.set("trust proxy", 1);
+
 app.use(
     session({
         secret:
             process.env.SESSION_SECRET ||
             "PermitHub-local-development-secret",
-
         resave: false,
-
         saveUninitialized: false,
-
+        proxy: true,
         cookie: {
             httpOnly: true,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production"
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax"
         }
     })
 );
@@ -60,7 +60,6 @@ const ADMIN_PASSWORD =
 function requireAdmin(req, res, next) {
 
     if (!req.session.isAdmin) {
-
         return res.status(401).json({
             error: "Admin login required."
         });
